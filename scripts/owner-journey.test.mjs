@@ -82,12 +82,19 @@ test("the two-door component uses the existing discussion boundary, not stock fi
   assert.doesNotMatch(paths, /Add to cart|Buy now|in stock/i);
 });
 
-test("Dispatch uses the same multipart/form contract the existing API parses", () => {
+test("email updates require a message from the visitor, not a signup POST", () => {
   const home = source("src/pages/index.astro");
-  const api = source("src/pages/api/request.ts");
-  assert.match(api, /request\.formData\(\)/);
-  assert.match(home, /new FormData\(joinForm\)/);
-  assert.match(home, /headers: \{ accept: "application\/json" \},\s*body: data/);
-  assert.doesNotMatch(home, /JSON\.stringify\(Object\.fromEntries/);
-  assert.match(home, /if \(!res\.ok \|\| !body\.ok\)/);
+  assert.match(home, /id="register"/);
+  assert.match(home, /href="mailto:requests@ocp3d\.com\?subject=OCP3D%20email%20updates/);
+  assert.match(home, /confirm by reply/);
+  assert.doesNotMatch(home, /join-form|value="membership"|\/api\/request|You’re on the list/);
+});
+
+test("the remaining part form uses the multipart contract the API parses", () => {
+  const page = source("src/pages/request.astro");
+  assert.match(source("src/pages/api/request.ts"), /request\.formData\(\)/);
+  assert.match(page, /action="\/api\/request"/);
+  assert.match(page, /body: new FormData\(form\), headers: \{ accept: "application\/json" \}/);
+  assert.doesNotMatch(page, /JSON\.stringify\(Object\.fromEntries/);
+  assert.match(page, /res\.ok && data\.ok && typeof data\.case === "string"/);
 });

@@ -29,9 +29,7 @@ import ServiceHeading from "../../components/ServiceHeading.astro";
   const caseId = q.get("case");
   if (caseId) document.getElementById("case-id").textContent = caseId;
   if (q.get("type") === "membership") {
-    document.getElementById("what").textContent =
-      "You’re on the OCP3D email updates list. I only write when a part moves forward — never for noise.";
-    document.querySelector(".done-stamp").textContent = "You’re on the list";
+    location.replace("/#register");
   }
 </script>
 

@@ -108,47 +108,15 @@ const conditions = [
     <section class="dispatch" id="register" aria-labelledby="dispatch-title">
       <div><p class="eyebrow">EMAIL UPDATES</p><h2 id="dispatch-title">Follow the parts.</h2><p>An email when a part actually moves forward. Nothing else.</p></div>
       <div class="dispatch-signup">
-        <form class="dispatch-form" id="join-form" method="post" action="/api/request">
-          <input type="hidden" name="type" value="membership" />
-          <input type="text" name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label for="dispatch-email">YOUR EMAIL ADDRESS</label>
-          <div class="dispatch-fields"><input id="dispatch-email" type="email" name="email" required placeholder="you@garage.example" /><button class="btn btn--primary" type="submit">GET EMAIL UPDATES →</button></div>
-        </form>
-        <p class="dispatch-done" id="join-done" role="status" aria-live="polite" hidden></p>
+        <p class="dispatch-note">
+          Email the workshop to request updates. We’ll ask you to confirm by reply.
+          <a class="text-link" href="mailto:requests@ocp3d.com?subject=OCP3D%20email%20updates&amp;body=Please%20send%20me%20a%20confirmation%20request%20for%20email%20updates.">Request updates by email →</a>
+        </p>
         <p class="dispatch-note">Never sold or used to build a profile.</p>
       </div>
     </section>
   </div>
 </Base>
-
-<script>
-  const joinForm = document.getElementById("join-form") as HTMLFormElement | null;
-  const joinDone = document.getElementById("join-done") as HTMLElement | null;
-  joinForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const data = new FormData(joinForm);
-    const email = String(data.get("email") || "");
-    try {
-      const res = await fetch(joinForm.action, {
-        method: "POST",
-        headers: { accept: "application/json" },
-        body: data,
-      });
-      const body = await res.json();
-      if (!res.ok || !body.ok) throw new Error(String(res.status));
-      const num = body?.case ? `№ ${body.case}` : "on file";
-      if (joinDone) {
-        joinDone.textContent = `You’re on the list (${num}). I’ll write when a part actually moves forward.`;
-        joinDone.hidden = false;
-      }
-      joinForm.hidden = true;
-    } catch {
-      window.location.href = `mailto:requests@ocp3d.com?subject=${encodeURIComponent(
-        "OCP3D email updates signup",
-      )}&body=${encodeURIComponent("Sign me up: " + email)}`;
-    }
-  });
-</script>
 
 <style>
   .durability-home { --reading-size: var(--t-section); }
@@ -222,15 +190,10 @@ const conditions = [
   .dispatch { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 55px; padding: 35px 48px; border-top: 1px solid var(--rule); background: var(--ground-deep); }
   .dispatch h2 { margin: 12px 0; font-size: 28px; line-height: 1.1; }
   .dispatch p:not(.eyebrow) { color: var(--body); font-size: var(--t-dense); line-height: 1.6; }
-  .dispatch-form label { display: block; margin-bottom: 8px; font-size: var(--t-micro); color: var(--body); letter-spacing: .1em; }
-  .dispatch-fields { display: flex; }
-  .dispatch-form input[type="email"] { flex: 1; min-width: 0; min-height: 44px; padding: 11px 13px; border: 1px solid var(--paper); border-right: 0; background: var(--ground); color: var(--paper); font-size: 16px; }
-  .dispatch-form input::placeholder { color: var(--body); }
   .dispatch-note { margin-top: 10px; font-size: 13px !important; }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
 
   @media (min-width: 1500px) { .hero-copy { padding-inline: 6vw; } .bench-board { padding: 32px; } .design-study { min-height: 340px; } }
   @media (max-width: 1050px) { .hero-copy { padding: 36px 30px; } .hero h1 { font-size: clamp(54px, 6.5vw, 70px); } .hero-lead { font-size: 17px; } .hero-actions { gap: 15px; } .bench-board { padding: 20px; } .bench-reference { grid-template-columns: 120px 1fr; gap: 15px; } .bench-reference img { width: 120px; height: 84px; } .bench-reference h2 { font-size: 24px; } .conditions, .field-index, .workshop-section, .dispatch { padding-inline: 30px; } .workshop-section { gap: 34px; } .condition-grid { gap: 22px; } }
   @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } .hero-copy { padding: 42px 32px; } .hero h1 { font-size: 82px; } .hero h1 span br { display: none; } .hero-body { max-width: 65ch; } .bench-board { border-left: 0; border-top: 1px solid var(--paper); padding: 24px; } .design-study { min-height: 360px; } .bench-reference { grid-template-columns: 130px 1fr; } .bench-reference img { width: 130px; height: 90px; } .bench-reference h2 br { display: none; } .condition-grid { grid-template-columns: 1fr; gap: 28px; } .condition-card { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0 30px; } .condition-top { grid-column: 1; } .condition-top svg { width: 35px; height: 35px; } .condition-card h3 { grid-column: 1; } .condition-card > p { grid-column: 2; grid-row: 1 / 3; } .section-heading { flex-direction: column; align-items: flex-start; gap: 18px; } .cards { grid-template-columns: 1fr; } .workshop-section, .dispatch { grid-template-columns: 1fr; gap: 30px; } }
-  @media (max-width: 540px) { .hero-copy { padding: 33px 22px 30px; } .hero h1 { font-size: clamp(50px, 15vw, 78px); margin-top: 21px; } .hero h1 span br { display: block; } .hero-copy > .eyebrow { max-width: 35ch; font-size: var(--t-micro); line-height: 1.6; } .hero-lead { font-size: 18px; } .hero-actions { gap: 18px; } .hero-actions .btn { font-size: var(--t-micro); } .hero-scope { font-size: 14px; } .bench-board { padding: 18px; } .board-heading { font-size: var(--t-micro); } .design-study { min-height: 300px; } .design-study figcaption { font-size: var(--t-micro); gap: 6px; padding: 9px; } .bench-reference { gap: 15px; } .bench-reference h2 { font-size: 23px; } .bench-reference h2 br { display: block; } .bench-reference .eyebrow { font-size: var(--t-micro); } .bench-reference p:not(.eyebrow) { font-size: 14px; } .conditions, .field-index, .workshop-section, .dispatch { padding: 34px 22px; } .condition-card { display: flex; } .condition-card h3 { max-width: 20ch; } .condition-top svg { width: 42px; height: 42px; } .condition-card > p { font-size: var(--t-dense); } .section-heading h2, .workshop-copy h2 { font-size: 34px; } .index-intro { font-size: var(--t-dense); } .dispatch-fields { flex-direction: column; gap: 8px; } .dispatch-form input[type="email"] { border-right: 1px solid var(--paper); } .dispatch-fields .btn { min-height: 44px; } }
+  @media (max-width: 540px) { .hero-copy { padding: 33px 22px 30px; } .hero h1 { font-size: clamp(50px, 15vw, 78px); margin-top: 21px; } .hero h1 span br { display: block; } .hero-copy > .eyebrow { max-width: 35ch; font-size: var(--t-micro); line-height: 1.6; } .hero-lead { font-size: 18px; } .hero-actions { gap: 18px; } .hero-actions .btn { font-size: var(--t-micro); } .hero-scope { font-size: 14px; } .bench-board { padding: 18px; } .board-heading { font-size: var(--t-micro); } .design-study { min-height: 300px; } .design-study figcaption { font-size: var(--t-micro); gap: 6px; padding: 9px; } .bench-reference { gap: 15px; } .bench-reference h2 { font-size: 23px; } .bench-reference h2 br { display: block; } .bench-reference .eyebrow { font-size: var(--t-micro); } .bench-reference p:not(.eyebrow) { font-size: 14px; } .conditions, .field-index, .workshop-section, .dispatch { padding: 34px 22px; } .condition-card { display: flex; } .condition-card h3 { max-width: 20ch; } .condition-top svg { width: 42px; height: 42px; } .condition-card > p { font-size: var(--t-dense); } .section-heading h2, .workshop-copy h2 { font-size: 34px; } .index-intro { font-size: var(--t-dense); } }
 </style>

@@ -1,5 +1,5 @@
 /**
- * POST /api/request — form intake for part investigations and membership signups.
+ * POST /api/request — form intake for part enquiries only.
  *
  * Delivery, in order of preference:
  *   1. AgentMail (studio pattern, same as fattamano order alerts) when
@@ -13,10 +13,8 @@
  * requester, so answering it in the Proton mailbox reaches the customer rather
  * than the AgentMail API inbox.
  *
- * Nothing is stored: the alert in the inbox IS the record. The Lost Clip Society
- * demand ledger (Supabase: requests, votes, the members list) was not carried into
- * OCP3D (2026-10-13), so the email-updates list is kept by hand from the signup
- * alerts, and /unsubscribe sends an opt-out alert the same way (optOut below).
+ * Email updates are now requested by email and confirmed by reply. Old membership
+ * posts must never trigger a message. Opt-outs still go to the workshop inbox.
  *
  * Clients sending `Accept: application/json` (the page's fetch) get JSON.
  * Plain no-JS form posts get a 303: to /request/received/ on success, or to a
@@ -181,7 +179,7 @@ async function acknowledge(to: string, subject: string, body: string, clientId: 
 }
 
 /**
- * An opt-out confirmed on /unsubscribe. The list is kept by hand from the signup alerts, so
+ * An opt-out confirmed on /unsubscribe. The list is kept by hand from confirmed replies, so
  * leaving is an alert to the same inbox, for the person who keeps it. False when it couldn't be
  * sent: the page then says nothing changed, rather than telling someone they're off the list.
  * The client_id is fresh each time, so a later opt-out (after a re-join) still arrives.
@@ -215,7 +213,10 @@ const mailtoFallback = (subject: string, body: string) =>
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
-  const type = String(form.get("type") ?? "request");
+  // Cached forms and automated submissions cannot open a signup or send mail.
+  if (form.getAll("type").includes("membership")) {
+    return respond(request, { ok: false, error: "email_only" }, 410, "/#register");
+  }
   const email = String(form.get("email") ?? "").trim();
 
   // Honeypot: bots fill the invisible "company" field; real people never see it.
@@ -223,33 +224,6 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!bot && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return respond(request, { ok: false, error: "email" }, 400, "/request/");
-  }
-
-  if (type === "membership") {
-    const caseId = await caseNumber(["member", email]);
-    const subject = `New OCP3D Dispatch signup — ${email}`;
-    const body = text("A new Dispatch file was opened.", "", ["Email:", email], ["Case:", caseId], "",
-      "They receive the OCP3D Dispatch when a part moves forward.");
-    if (!bot) {
-      // The alert is the list entry (no database). A repeat signup derives the same number: the
-      // inbox gets a second alert (deliver retries a spent client_id), the person no second
-      // welcome (acknowledge's `-ack` id is spent).
-      const via = await deliver(subject, body, caseId, email);
-      if (via === "unconfigured") {
-        return respond(request, { ok: false, unconfigured: true }, 503, mailtoFallback("OCP3D Dispatch signup", `Sign me up: ${email}`));
-      }
-      const leave = await unsubLink(email);
-      await acknowledge(email, `OCP3D email updates — ${caseId}`, text(
-        "You’re on the OCP3D email updates list.", "",
-        ["Your number:", caseId], "",
-        "I only write when a part actually moves forward — never for noise.",
-        "Reply to this email any time; it reaches the workshop.", "",
-        ...(leave ? [`Leaving is one click, any time:\n${leave}`, ""] : []),
-        "— OCP3D · Old Car Problems",
-        "  ocp3d.com",
-      ), caseId);
-    }
-    return respond(request, { ok: true, case: caseId }, 200, `/request/received/?case=${caseId}&type=membership`);
   }
 
   // Part investigation
